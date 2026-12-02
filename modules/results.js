@@ -41,11 +41,8 @@ function createPriceBox(bondPrice) {
   
   const valueContainer = createElement('div', { className: 'result-value' });
   
-  // Price value with aria-live for screen reader announcements
-  const priceValue = createElement('div', {
-    'aria-live': 'polite',
-    'aria-atomic': 'true'
-  }, formatCurrency(bondPrice));
+  // The headline price is announced once by announceResult(), not by a live region here.
+  const priceValue = createElement('div', {}, formatCurrency(bondPrice));
   valueContainer.appendChild(priceValue);
   
   const parText = createElement('span', { className: 'result-value-small' },
@@ -77,8 +74,6 @@ function createAnalysisBox(calculations, params) {
   
   const content = createElement('div', { 
     className: 'analysis-content',
-    'aria-live': 'polite',
-    'aria-atomic': 'true',
     'role': 'region',
     'aria-labelledby': 'analysis-heading'
   });

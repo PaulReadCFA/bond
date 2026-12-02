@@ -20,6 +20,7 @@ import {
   listen, 
   focusElement, 
   announceToScreenReader,
+  formatCurrencySpeech,
   debounce,
   clampNumericInputLength,
   NUMERIC_INPUT_MAX_CHARS
@@ -34,6 +35,8 @@ import {
   updateToggleButtonStates,
   announceView,
   VIEW_ANNOUNCEMENTS,
+  announceResult,
+  clearResultAnnouncement,
 } from './view-toggle.js';
 
 let lastAppliedView = null;
@@ -191,12 +194,8 @@ function updateCalculations() {
   // Don't calculate if there are validation errors
   if (hasErrors(errors)) {
     setState({ bondCalculations: null });
-    
-    // Announce to screen readers that calculations are paused
-    const errorCount = Object.keys(errors).length;
-    const errorWord = errorCount === 1 ? 'error' : 'errors';
-    announceToScreenReader(`Calculations paused. ${errorCount} input ${errorWord} detected.`);
-    
+    // Stay silent about results; the validation summary announces the error count.
+    clearResultAnnouncement();
     return;
   }
   
@@ -216,15 +215,19 @@ function updateCalculations() {
       calculations.periodicCoupon
     )) {
       setState({ bondCalculations: null });
+      clearResultAnnouncement();
       return;
     }
     
     // Update state with calculations
     setState({ bondCalculations: calculations });
+    // Headline only: the bond price. Everything else stays in the Results card.
+    announceResult(`Bond price, ${formatCurrencySpeech(calculations.bondPrice)} per 100 par.`);
     
   } catch (error) {
     console.error('Calculation error:', error);
     setState({ bondCalculations: null });
+    clearResultAnnouncement();
   }
 }
 
@@ -492,7 +495,7 @@ function setupResizeListener() {
  * Detect narrow screen and force table view
  */
 function detectNarrowScreen() {
-  const narrow = window.innerWidth <= 600;
+  const narrow = window.innerWidth < 768;
   const helper = $('#chart-helper-text');
   const chartBtn = $('#chart-view-btn');
   
